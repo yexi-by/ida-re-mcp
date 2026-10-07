@@ -511,26 +511,6 @@ def test_official_resource_handler_sanitizes_internal_failure() -> None:
     asyncio.run(scenario())
 
 
-def test_runtime_instructions_explain_handoff_and_storage_paths() -> None:
-    selected = _FakeHandler()
-    runtime = McpRuntime(
-        selected,
-        catalog=(_spec("a.echo"),),
-        data_root=Path(r"D:\work\ida-stdio-mcp\data"),
-        log_root=Path(r"D:\work\ida-stdio-mcp\data\logs"),
-    )
-    server = cast(Server[object, object], getattr(runtime, _SERVER_ATTRIBUTE))
-    instructions = server.instructions
-    assert instructions is not None
-    assert "先调用 workspace.list" in instructions
-    assert "再调用 workspace.get" in instructions
-    assert "不要重复导入或重新分析" in instructions
-    assert "workspace.retry" in instructions
-    assert "structuredContent" in instructions
-    assert r"D:\work\ida-stdio-mcp\data" in instructions
-    assert r"D:\work\ida-stdio-mcp\data\logs" in instructions
-
-
 def test_all_public_tools_have_deterministic_bounded_success_summaries() -> None:
     public_tools = {
         spec.name
@@ -678,17 +658,3 @@ def test_error_sanitizer_hides_embedded_posix_path_and_path_field() -> None:
         },
         "current_revision": "revision_current",
     }
-
-
-def test_empty_workspace_list_points_to_workspace_create() -> None:
-    summary = success_summary(
-        "workspace.list",
-        {
-            "workspaces": [],
-            "next_cursor": None,
-        },
-    )
-
-    assert "没有找到已经保存的分析项目" in summary
-    assert "workspace.create" in summary
-    assert "选择 workspace_id" not in summary

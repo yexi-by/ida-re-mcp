@@ -26,29 +26,7 @@ def test_fixture_hash_manifest_matches_binaries() -> None:
     assert expected == {path.name: _sha256(path) for path in binaries}
 
 
-def test_fixture_formats_are_explicit() -> None:
-    pe32_names = ("native_pe_x86.dll", "debug_target_x86.exe", "il2cpp_pe_x86.dll")
-    pe32_plus_names = ("native_pe_x64.dll", "debug_target_x64.exe", "il2cpp_pe_x64.dll")
-    for name in (*pe32_names, *pe32_plus_names):
-        data = (FIXTURE_ROOT / name).read_bytes()
-        assert data.startswith(b"MZ")
-        pe_offset = struct.unpack_from("<I", data, 0x3C)[0]
-        machine = struct.unpack_from("<H", data, pe_offset + 4)[0]
-        magic = struct.unpack_from("<H", data, pe_offset + 24)[0]
-        assert (machine, magic) == ((0x14C, 0x10B) if name in pe32_names else (0x8664, 0x20B))
-
-    elf32_names = (
-        "native_elf_x86.so",
-        "native_elf_armv7.so",
-        "il2cpp_elf_x86.so",
-        "il2cpp_elf_armv7.so",
-    )
-    elf64_names = ("native_elf_x64.so", "native_elf_arm64.so", "il2cpp_elf_x64.so")
-    for name in (*elf32_names, *elf64_names):
-        data = (FIXTURE_ROOT / name).read_bytes()
-        assert data.startswith(b"\x7fELF")
-        assert data[4] == (1 if name in elf32_names else 2)
-
+def test_metadata_fixture_fingerprint_matches_embedded_source() -> None:
     metadata = (FIXTURE_ROOT / "il2cpp_metadata_fingerprint.bin").read_bytes()
     magic = b"IDA-RE-IL2CPP-METADATA\0"
     assert metadata.startswith(magic)

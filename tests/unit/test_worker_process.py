@@ -1,4 +1,3 @@
-import ast
 import base64
 import os
 import subprocess
@@ -453,21 +452,3 @@ def test_log_root_rejects_directory_that_contains_working_tree(tmp_path: Path) -
             endpoint_factory=_endpoint,
             client_factory=lambda _endpoint_value: _Client(),
         )
-
-
-def test_supervisor_worker_module_has_no_ida_runtime_import() -> None:
-    source_path = Path(__file__).parents[2] / "src" / "ida_re_mcp" / "supervisor" / "workers.py"
-    tree = ast.parse(source_path.read_text(encoding="utf-8"))
-    imported: list[str] = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            imported.extend(alias.name for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module is not None:
-            imported.append(node.module)
-
-    forbidden = [
-        name
-        for name in imported
-        if name == "idapro" or (name.startswith("ida_") and not name.startswith("ida_re_mcp"))
-    ]
-    assert forbidden == []

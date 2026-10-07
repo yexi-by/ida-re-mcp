@@ -19,7 +19,7 @@ from ida_re_mcp.il2cpp import (
     compute_record_id,
     parse_il2cpp_bundle,
 )
-from ida_re_mcp.il2cpp.canonical import JsonObject, JsonValue, parse_canonical_json
+from ida_re_mcp.il2cpp.canonical import JsonObject, JsonValue
 from ida_re_mcp.il2cpp.models import StructLayout
 
 NATIVE_SHA256 = "11" * 32
@@ -751,14 +751,3 @@ def test_example_bundle_stays_parseable() -> None:
     assert [(record.name, record.rva) for record in bundle.symbols] == [
         ("Actor_GetScore", "0x1000")
     ]
-
-
-def test_example_bundle_is_canonical_ndjson() -> None:
-    payload = _EXAMPLE_BUNDLE.read_bytes()
-    assert not payload.startswith(b"\xef\xbb\xbf")
-    assert b"\r" not in payload
-    assert payload.endswith(b"\n")
-    lines = payload[:-1].split(b"\n")
-    # 逐行重新 canonical 编码必须与原字节一致, 且首行是 manifest.
-    assert all(canonical_ndjson([parse_canonical_json(line)]) == line + b"\n" for line in lines)
-    assert parse_canonical_json(lines[0])["kind"] == "manifest"

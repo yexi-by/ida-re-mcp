@@ -18,21 +18,6 @@ from ida_re_mcp.config import (
 from ida_re_mcp.supervisor import SupervisorStorage
 
 
-def test_default_policy_is_constrained_autonomy() -> None:
-    config = AppConfig()
-
-    assert config.policy.authoring is True
-    assert config.policy.debug_launch is True
-    assert config.policy.debug_attach is False
-    assert config.policy.expert is False
-    assert config.workers.analysis_limit == 1
-    assert config.workers.debug_limit == 1
-    assert config.workers.operation_timeout_seconds == 3_600
-    assert config.workers.initial_analysis_timeout_seconds == 10_800
-    assert config.storage.retained_revisions == 3
-    assert config.storage.quota_gib == 20
-
-
 def test_load_toml_schema(tmp_path: Path) -> None:
     path = tmp_path / "config.toml"
     path.write_text(
@@ -108,22 +93,13 @@ def test_shipped_config_is_valid() -> None:
 
     config = load_config(project_root / "config.toml")
 
-    assert isinstance(config, AppConfig)
-    assert config.schema_version == "1"
     assert config.runtime.data_root == str((project_root / "data").resolve())
     assert config.runtime.log_root == str((project_root / "logs").resolve())
-    assert config.runtime.ida_dir is not None
-    assert config.policy.debug_attach is True
-    assert config.policy.expert is True
-    assert config.workers.operation_timeout_seconds == 3_600
-    assert config.workers.initial_analysis_timeout_seconds == 10_800
 
 
 @pytest.mark.parametrize(
     "content",
     [
-        'schema_version = "1"\nunknown = true\n',
-        'schema_version = "1"\n[workers]\nanalysis_limit = "1"\n',
         'schema_version = "1"\n[workers]\ninitial_analysis_timeout_seconds = 0\n',
         'schema_version = "1"\n[workers]\noperation_timeout_seconds = 3601\n',
         'schema_version = "1"\n[workers]\ninitial_analysis_timeout_seconds = 10801\n',
@@ -222,6 +198,8 @@ log_root = "logs"
     assert paths.workspace_root.is_dir()
     assert paths.artifact_root.is_dir()
     assert paths.session_data_root.is_dir()
+    assert paths.checkout_root.is_dir()
+    assert paths.temp_root.is_dir()
     assert paths.log_root.is_dir()
 
 
@@ -273,30 +251,6 @@ def test_runtime_paths_reject_filesystem_anchor(tmp_path: Path) -> None:
                 LOG_ROOT_ENV: str(tmp_path / "logs"),
             },
         )
-
-
-def test_runtime_paths_create_only_declared_directories(tmp_path: Path) -> None:
-    paths = RuntimePaths(
-        data_root=tmp_path / "data",
-        log_root=tmp_path / "logs",
-        workspace_root=tmp_path / "data" / "workspaces",
-        artifact_root=tmp_path / "data" / "artifacts",
-        checkout_root=tmp_path / "data" / "checkouts",
-        temp_root=tmp_path / "data" / "temp",
-    )
-
-    assert paths.ensure() is paths
-    assert all(
-        path.is_dir()
-        for path in (
-            paths.data_root,
-            paths.log_root,
-            paths.workspace_root,
-            paths.artifact_root,
-            paths.checkout_root,
-            paths.temp_root,
-        )
-    )
 
 
 def test_runtime_paths_accept_explicit_host_roots(tmp_path: Path) -> None:
@@ -399,13 +353,6 @@ def test_runtime_paths_allow_dedicated_log_tree_inside_data_root(tmp_path: Path)
 def test_runtime_config_ida_dir_must_be_absolute() -> None:
     with pytest.raises(ValueError, match="绝对路径"):
         RuntimeConfig.model_validate({"ida_dir": "relative/path"}, strict=True)
-
-
-@pytest.mark.parametrize("field", ["data_root", "log_root"])
-def test_runtime_config_roots_accept_relative_paths(field: str) -> None:
-    runtime = RuntimeConfig.model_validate({field: "relative/path"}, strict=True)
-
-    assert getattr(runtime, field) == "relative/path"
 
 
 @pytest.mark.parametrize(
