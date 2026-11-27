@@ -1,5 +1,7 @@
 # ida-re-mcp
 
+> **归档说明**：本项目已停止维护并归档。Hex-Rays 已在 IDA Pro 9.5 中推出官方实现，包括开源的 [HexRaysSA/ida-mcp](https://github.com/HexRaysSA/ida-mcp)（支持 headless `idalib` 与 GUI 共享数据库）以及官方原生插件 **IDA Assist**，已覆盖本项目面向的核心逆向分析场景。建议直接使用官方 `HexRaysSA/ida-mcp`；本仓库仅作为历史存档与参考保留。
+
 IDA Pro 9.3+ 的 headless 逆向工程 MCP 服务。任何支持 MCP 的 AI Agent（Codex、
 Claude Code、Kimi CLI 等）都可以通过 stdio 接入，让 Agent 直接驱动 IDA 分析
 PE / ELF 文件。当前支持 PE x86/x86-64，以及小端 ELF x86/x86-64/ARM/AArch64。

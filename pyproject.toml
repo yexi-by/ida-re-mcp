@@ -8,15 +8,15 @@ license-files = ["LICENSE"]
 authors = [
     { name = "yexi", email = "fanguojun066@gmail.com" },
 ]
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.14"
 classifiers = [
     "Development Status :: 3 - Alpha",
-    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
     "idapro==0.0.7",
     "jsonschema>=4.26,<5",
-    "mcp==1.28.0",
+    "mcp>=1.28.0",
     "platformdirs>=4.3,<5",
     "pydantic>=2.12,<3",
 ]
@@ -25,16 +25,16 @@ dependencies = [
 ida-re-mcp = "ida_re_mcp.cli:main"
 
 [build-system]
-requires = ["uv_build>=0.11,<0.13"]
+requires = ["uv_build>=0.13.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "basedpyright>=1.39,<2",
-    "hypothesis>=6.140,<7",
-    "pytest>=9,<10",
-    "pytest-cov>=7,<8",
-    "ruff>=0.14,<0.15",
+    "basedpyright>=1.39",
+    "hypothesis>=6.140",
+    "pytest>=9",
+    "pytest-cov>=7",
+    "ruff>=0.14",
 ]
 
 [tool.uv]
@@ -42,7 +42,7 @@ package = true
 prerelease = "disallow"
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py314"
 line-length = 100
 
 [tool.ruff.lint]
@@ -53,7 +53,7 @@ allowed-confusables = ["，", "：", "；", "（", "）", "“", "”"]
 include = ["src", "tests"]
 exclude = ["tests/fixtures/build"]
 typeCheckingMode = "strict"
-pythonVersion = "3.13"
+pythonVersion = "3.14"
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-config --strict-markers"
